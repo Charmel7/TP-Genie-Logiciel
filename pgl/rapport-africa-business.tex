@@ -1,0 +1,1131 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ============================================================
+% Préambule
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[scaled=0.96]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{fontawesome5}
+
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{etoolbox}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+
+
+\definecolor{africaBlue}{HTML}{0875B9}
+\definecolor{africaGold}{HTML}{F2C230}
+\definecolor{africaInk}{HTML}{253746}
+\definecolor{africaPale}{HTML}{F1F6FA}
+\definecolor{africaGreen}{HTML}{28705E}
+\definecolor{codeBg}{HTML}{F5F5F5}
+\definecolor{codeComment}{HTML}{6A737D}
+\definecolor{codeKeyword}{HTML}{005CC5}
+\definecolor{codeString}{HTML}{032F62}
+\usepackage[colorlinks=true,linkcolor=africaBlue,urlcolor=africaBlue]{hyperref}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}
+  {\colorbox{africaBlue}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\textcolor{white}{\small\MakeUppercase{CHAPITRE~\thechapter}}}}}
+  {0.7ex}
+  {\Huge\color{africaBlue}}
+  [\vspace{0.4ex}{\color{africaGold}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{africaBlue}}{\thesection}{0.8em}{}[\vspace{0.3ex}{\color{africaGold}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\normalfont\large\bfseries\color{africaGreen}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .4ex}{0.7ex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\bfseries\color{africaBlue} AFRICA BUSINESS}
+\fancyhead[R]{\small\color{africaInk}\nouppercase{\leftmark}}
+\fancyfoot[L]{\scriptsize\color{gray} Rapport de conception -- UNSTIM / ENSGMM}
+\fancyfoot[R]{\colorbox{africaBlue}{\strut\hspace{5pt}\textcolor{white}{\bfseries\thepage}\hspace{5pt}}}
+\renewcommand{\headrulewidth}{0.55pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{africaBlue}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\colorbox{africaBlue}{\strut\hspace{5pt}\textcolor{white}{\bfseries\thepage}\hspace{5pt}}}\renewcommand{\headrulewidth}{0pt}}
+\lstdefinestyle{sqlstyle}{
+  language=SQL,
+  backgroundcolor=\color{codeBg},
+  commentstyle=\color{codeComment}\itshape,
+  keywordstyle=\color{codeKeyword}\bfseries,
+  stringstyle=\color{codeString},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{gray!40},
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b
+}
+\lstset{style=sqlstyle}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{6pt}
+\AtBeginEnvironment{tabular}{\rowcolors{2}{africaPale}{white}}
+\AtBeginEnvironment{longtable}{\rowcolors{3}{africaPale}{white}}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont={bf,color=africaBlue},skip=6pt}
+\arrayrulecolor{africaBlue!35}\setlength{\LTpre}{6pt}\setlength{\LTpost}{8pt}
+
+\newtcolorbox{important}[1][]{enhanced,breakable,colback=africaGold!8,colframe=africaGold,borderline west={3pt}{0pt}{africaGold},boxrule=0.4pt,arc=1mm,left=9pt,right=8pt,top=7pt,bottom=7pt,fonttitle=\bfseries,title={\faExclamationCircle\quad Point important},#1}
+\newtcolorbox{note}[1][]{enhanced,breakable,colback=africaBlue!4,colframe=africaBlue!50,borderline west={2.5pt}{0pt}{africaBlue},boxrule=0.3pt,arc=1mm,left=9pt,right=8pt,top=7pt,bottom=7pt,fonttitle=\bfseries,title={\faInfoCircle\quad Note},#1}
+% Tableau Miro du projet : les diagrammes sont regroupés dans ce board.
+\newcommand{\miroboard}{https://miro.com/app/board/uXjVEGAQRxs=/}
+\newcommand{\diagram}[5][0.9\textwidth]{%
+  \par\noindent\refstepcounter{figure}\label{#4}%
+  \begin{tcolorbox}[enhanced,colback=africaPale,colframe=africaBlue!45,
+    borderline west={3pt}{0pt}{africaGold},boxrule=0.45pt,arc=1mm,
+    left=10pt,right=9pt,top=8pt,bottom=8pt]
+    {\small\color{africaGreen}\MakeUppercase{Figure~\thefigure}}\\[-1pt]
+    {\large\bfseries\color{africaBlue}#3}\hfill
+    \href{#5}{\colorbox{africaBlue}{\strut\hspace{5pt}%
+      \textcolor{white}{\small\bfseries OUVRIR DANS MIRO\hspace{5pt}}}}
+  \end{tcolorbox}\par\smallskip}\newcommand{\legend}[1]{\begin{note}\small #1\end{note}}
+\newtcolorbox{metricbox}{enhanced,colback=africaBlue!5,colframe=africaBlue!25,boxrule=0.45pt,arc=1mm,left=3pt,right=3pt,top=7pt,bottom=7pt,halign=center,valign=center,height=1.8cm}
+\newcommand{\inc}{\texttt{\guillemotleft\,include\,\guillemotright}}
+
+\title{Dispositif de gestion intégré pour AFRICA BUSINESS SARL}
+\author{Prosper Charmel AFFOUKOU}
+\date{\today}
+
+\begin{document}
+
+% ============================================================
+% Page de garde
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{0.35cm}
+\begin{tcolorbox}[enhanced,width=\textwidth,colback=africaBlue,colframe=africaBlue,boxrule=0pt,arc=0mm,left=8pt,right=8pt,top=5pt,bottom=5pt]
+\centering\small\bfseries\color{white} UNIVERSITÉ NATIONALE DES SCIENCES, TECHNOLOGIES, INGÉNIERIE ET MATHÉMATIQUES
+\end{tcolorbox}
+\vspace{0.45cm}
+\begin{minipage}{0.46\textwidth}\centering\includegraphics[width=0.58\textwidth,height=2.0cm,keepaspectratio]{logo-unstim.jpg}\end{minipage}\hfill
+\begin{minipage}{0.46\textwidth}\centering\includegraphics[width=0.58\textwidth,height=2.0cm,keepaspectratio]{logo-ensgmm.jpg}\end{minipage}\par
+\vspace{0.25cm}
+{\large\bfseries\color{africaGreen} ÉCOLE NATIONALE SUPÉRIEURE DE GÉNIE MATHÉMATIQUE ET MODÉLISATION\par}
+{\small BÉNIN\par}
+\vspace{1.0cm}
+{\color{africaGold}\rule{0.24\textwidth}{2pt}\par}
+\vspace{0.35cm}
+{\Huge\bfseries\color{africaInk} AFRICA BUSINESS SARL\par}
+\vspace{0.28cm}
+{\LARGE\bfseries\color{africaBlue} Dispositif de gestion intégré\par}
+\vspace{0.55cm}
+\begin{tcolorbox}[enhanced,width=0.92\textwidth,colback=africaGold,colframe=africaGold,boxrule=0pt,arc=0mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+\centering\bfseries\color{africaInk} RAPPORT DE CONCEPTION\\[3pt]
+\normalsize Analyse fonctionnelle, modélisation UML et conception de la base de données
+\end{tcolorbox}
+\vfill
+\begin{tcolorbox}[enhanced,width=0.88\textwidth,colback=africaPale,colframe=africaBlue!20,boxrule=0.5pt,arc=1mm,left=12pt,right=12pt,top=9pt,bottom=9pt]
+\begin{tabular}{@{}rl@{}}
+\textcolor{africaBlue}{\faUser\quad} & \textbf{Présenté par} : Prosper Charmel AFFOUKOU \\
+\textcolor{africaBlue}{\faGraduationCap\quad} & \textbf{Niveau} : 2\textsuperscript{e} année \\
+\textcolor{africaBlue}{\faChalkboardTeacher\quad} & \textbf{Enseignant} : CAPO-CHICHI Gilbert \\
+\textcolor{africaBlue}{\faUniversity\quad} & \textbf{Établissement} : UNSTIM -- ENSGMM, Bénin \\
+\textcolor{africaBlue}{\faCalendar\quad} & \textbf{Date} : \today \\
+\end{tabular}
+\end{tcolorbox}
+\vfill
+{\small\color{africaBlue}\bfseries UNSTIM -- ENSGMM\hspace{1em}\textcolor{africaGold}{\rule{2cm}{1pt}}\hspace{1em} GÉNIE LOGICIEL\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Résumé exécutif}
+\addcontentsline{toc}{chapter}{Résumé exécutif}
+\begin{tcolorbox}[enhanced,colback=africaBlue!5,colframe=africaBlue!25,boxrule=0.45pt,borderline west={3pt}{0pt}{africaGold},arc=1mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+AFRICA BUSINESS SARL centralise ses activités commerciales, achats, stocks, facturation, comptabilité et ressources humaines dans un dispositif informatique intégré. Ce rapport présente l'analyse des besoins, les modèles UML et les modèles de données, puis les requêtes SQL ainsi que les mesures d'administration, de sécurité et de sauvegarde.
+\end{tcolorbox}
+\medskip
+\noindent\begin{minipage}[t]{0.235\textwidth}\begin{metricbox}{\Large\bfseries\color{africaBlue}6\\[-2pt]\scriptsize services}\end{metricbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\begin{metricbox}{\Large\bfseries\color{africaBlue}19\\[-2pt]\scriptsize fonctionnalités}\end{metricbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\begin{metricbox}{\Large\bfseries\color{africaBlue}11\\[-2pt]\scriptsize diagrammes}\end{metricbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\begin{metricbox}{\Large\bfseries\color{africaBlue}10\\[-2pt]\scriptsize requêtes SQL}\end{metricbox}\end{minipage}
+\medskip
+\begin{note}
+Le fil conducteur est la cohérence entre responsabilités métier, modèles UML et structure relationnelle MySQL.
+\end{note}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ============================================================
+\chapter{Introduction}
+
+\section{Contexte}
+AFRICA BUSINESS SARL est une entreprise commerciale spécialisée dans la
+vente de matériel informatique et d'outils bureautiques. Elle regroupe
+six services : Direction Générale, Commercial, Achats, Magasin,
+Comptabilité et Ressources Humaines.
+
+La gestion actuelle repose sur un cahier et des fichiers Excel, ce qui
+engendre des pertes d'informations, des erreurs d'enregistrement, un
+suivi de stock peu fiable et l'impossibilité de produire des états de
+gestion actualisés.
+
+\section{Objet du rapport}
+Ce rapport présente la conception d'un dispositif informatique intégré :
+\begin{itemize}[leftmargin=*]
+  \item l'analyse fonctionnelle des besoins ;
+  \item la modélisation UML du système ;
+  \item la conception de la base de données (MCD, MLD, MPD) ;
+  \item les requêtes SQL de gestion ;
+  \item l'administration et la sécurisation de la base.
+\end{itemize}
+
+\section{Organisation du document}
+\begin{description}[leftmargin=*]
+  \item[Chapitre 2] Analyse fonctionnelle.
+  \item[Chapitre 3] Modélisation UML (cas d'utilisation, classes, séquence,
+    activités, composants, déploiement).
+  \item[Chapitre 4] Conception de la base de données (MCD, MLD, MPD).
+  \item[Chapitre 5] Requêtes SQL de gestion.
+  \item[Chapitre 6] Administration, sécurité, sauvegarde et restauration.
+  \item[Chapitre 7] Conclusion et perspectives.
+\end{description}
+
+% ============================================================
+\chapter{Analyse fonctionnelle}
+
+\section{Problèmes rencontrés et conséquences}
+
+\begin{longtable}{@{}p{0.5cm}p{4cm}p{3.3cm}p{3.5cm}p{3.5cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Problème} & \textbf{Court terme} & \textbf{Moyen terme} & \textbf{Long terme} \\
+\midrule
+\endhead
+1 & Informations clients perdues & Ressaisie, retards & Insatisfaction, litiges & Perte de chiffre d'affaires \\
+2 & Suivi des stocks difficile & Ruptures, surstocks & Immobilisation financière & Perte de compétitivité \\
+3 & Ventes mal enregistrées & Erreurs de caisse & Écarts comptables, fraude & Absence de pilotage \\
+4 & Factures manuelles & Lenteur, erreurs & Retards de paiement & Contentieux \\
+5 & Recettes mal connues & Pas de visibilité & Décisions non fondées & Dérive financière \\
+6 & Situation financière non actualisée & Décisions à l'aveugle & Risques de trésorerie & Faillite potentielle \\
+7 & Doublons de saisie & Incohérences & Conflits internes & Système inexploitable \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Synthèse.} Les problèmes se cumulent et aboutissent à une
+\textbf{absence de fiabilité globale des données}, qui empêche tout pilotage
+de l'entreprise.
+
+\section{Pourquoi l'entreprise a fait appel à nous}
+\begin{enumerate}[leftmargin=*]
+  \item Fiabiliser les données (pertes, doublons, incohérences).
+  \item Centraliser l'information dans une source unique.
+  \item Automatiser les tâches répétitives (factures, stocks, recettes).
+  \item Produire des états de gestion fiables et actualisés.
+  \item Sécuriser l'accès selon les responsabilités.
+  \item Accompagner la croissance de l'activité.
+\end{enumerate}
+
+\section{Acteurs du dispositif}
+
+\subsection{Principe de modélisation}
+L'énoncé décrit des employés portant une fonction. Nous retenons :
+\begin{itemize}[leftmargin=*]
+  \item une \textbf{seule entité métier \texttt{Employe}} ;
+  \item un \textbf{acteur parent \texttt{Employé}} dans le diagramme de cas
+    d'utilisation, dont dérivent des acteurs spécialisés ;
+  \item un acteur technique séparé \texttt{Administrateur} ;
+  \item deux acteurs secondaires : \texttt{Client} et \texttt{Fournisseur}.
+\end{itemize}
+
+\subsection{Acteurs internes (généralisation)}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Acteur} & \textbf{Parent} & \textbf{Fonction} \\
+\midrule
+Employé & --- & Acteur générique \\
+Directeur & Employé & Direction Générale \\
+Commercial & Employé & Commercial \\
+ResponsableAchats & Employé & Achats \\
+Magasinier & Employé & Magasin \\
+Comptable & Employé & Comptabilité \\
+RH & Employé & Ressources Humaines \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Acteur technique et acteurs secondaires}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Acteur} & \textbf{Type} & \textbf{Rôle} \\
+\midrule
+Administrateur & Technique & Comptes, privilèges, sauvegardes \\
+Client & Secondaire & Déclenche l'achat via le commercial \\
+Fournisseur & Secondaire & Déclenche l'approvisionnement \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Informations à enregistrer par acteur}
+\begin{longtable}{@{}p{3.5cm}p{11.5cm}@{}}
+\toprule
+\textbf{Acteur} & \textbf{Informations enregistrées} \\
+\midrule
+\endhead
+Directeur & Aucune saisie opérationnelle ; consultation des rapports \\
+Commercial & Clients, ventes (date, produits, quantités, prix) \\
+ResponsableAchats & Fournisseurs, commandes fournisseurs \\
+Magasinier & Produits, mouvements de stock \\
+Comptable & Paiements, statuts de factures \\
+RH & Employés (identité, fonction, service) \\
+Administrateur & Utilisateurs, rôles, privilèges, sauvegardes \\
+\bottomrule
+\end{longtable}
+
+\section{Opérations attendues}
+\begin{description}[leftmargin=*]
+  \item[Clients] créer, consulter, modifier, supprimer, rechercher ; historique des achats.
+  \item[Produits et stocks] créer/modifier un produit ; entrées/sorties ; quantité disponible ; alerte de seuil.
+  \item[Ventes] enregistrer une vente multi-produits ; vérifier le stock ; calculer le montant ; mettre à jour le stock.
+  \item[Factures] générer automatiquement ; consulter ; suivre le statut.
+  \item[Paiements] enregistrer un paiement total ou partiel ; lister les impayés.
+  \item[Achats] gérer fournisseurs et commandes ; réceptionner.
+  \item[Employés] créer, consulter, modifier ; affecter à un service.
+  \item[Sécurité] créer des comptes ; attribuer des privilèges ; authentifier ; journaliser ; sauvegarder et restaurer.
+\end{description}
+
+\section{Rapports de gestion attendus}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{5cm}p{9.5cm}@{}}
+\toprule
+\textbf{Rapport} & \textbf{Contenu} \\
+\midrule
+Ventes journalières/mensuelles & Nombre, montant, répartition par produit et commercial \\
+CA par commercial & Total des ventes par commercial \\
+Top 5 produits & Référence, désignation, quantité vendue \\
+Produits jamais vendus & Référence, désignation, stock \\
+Clients < 3 achats & Identité, nombre d'achats \\
+Meilleur client & Identité, montant total \\
+Ventes entre deux dates & Liste détaillée sur la période \\
+Factures impayées & N°, client, montant, reste à payer \\
+Total paiements reçus & Somme des paiements \\
+Liste des fournisseurs & Raison sociale, coordonnées \\
+État du stock & Quantité, alertes, ruptures \\
+Situation financière & Recettes, impayés, CA \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Matrice acteurs / fonctions}
+\begin{longtable}{@{}p{3.6cm}cccccccccc@{}}
+\toprule
+\textbf{Fonction} & \textbf{Emp.} & \textbf{Dir.} & \textbf{Com.} &
+\textbf{Ach.} & \textbf{Mag.} & \textbf{Cpt.} & \textbf{RH} &
+\textbf{Adm.} & \textbf{Cli.} & \textbf{Fou.} \\
+\midrule
+\endhead
+Se connecter & X & X & X & X & X & X & X & X & -- & -- \\
+Gérer les clients & -- & C & X & -- & -- & C & -- & -- & -- & -- \\
+Gérer les produits & -- & C & C & -- & X & -- & -- & -- & -- & -- \\
+Gérer les stocks & -- & C & -- & -- & X & -- & -- & -- & -- & -- \\
+Enregistrer une vente & -- & C & X & -- & C & -- & -- & -- & S & -- \\
+Gérer les factures & -- & C & C & -- & -- & X & -- & -- & S & -- \\
+Enregistrer un paiement & -- & C & -- & -- & -- & X & -- & -- & -- & -- \\
+Gérer les fournisseurs & -- & C & -- & X & -- & -- & -- & -- & -- & S \\
+Gérer les commandes fourn. & -- & C & -- & X & C & -- & -- & -- & -- & S \\
+Gérer les employés & -- & C & -- & -- & -- & -- & X & -- & -- & -- \\
+Consulter les rapports & -- & X & C & C & C & C & C & -- & -- & -- \\
+Administrer et sécuriser & -- & -- & -- & -- & -- & -- & -- & X & -- & -- \\
+\bottomrule
+\end{longtable}
+\noindent\textit{Légende : X = acteur principal ; C = consultation ;
+S = acteur secondaire ; -- = non concerné.}
+
+% ============================================================
+\chapter{Modélisation UML}
+
+\section{Tableau des fonctionnalités}
+\begin{longtable}{@{}p{1cm}p{4.2cm}p{3.3cm}p{6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{Acteur principal} & \textbf{Description} \\
+\midrule
+\endhead
+F01 & Se connecter & Employé, Admin & Authentification login/mot de passe \\
+F02 & Se déconnecter & Employé, Admin & Fermeture sécurisée de session \\
+F03 & Gérer les clients & Commercial & Création, modification, suppression, recherche \\
+F04 & Historique d'un client & Commercial, Comptable & Achats et factures d'un client \\
+F05 & Gérer les produits & Magasinier & CRUD produit \\
+F06 & Gérer les stocks & Magasinier & Entrées/sorties, consultation \\
+F07 & Alerte de seuil & Magasinier & Signalement sous seuil minimal \\
+F08 & Enregistrer une vente & Commercial & Sélection produits/quantités, validation \\
+F09 & Vérifier le stock & Commercial & Contrôle avant validation \\
+F10 & Générer une facture & Système & Automatique après vente \\
+F11 & Gérer les factures & Comptable & Consulter, imprimer, suivre \\
+F12 & Enregistrer un paiement & Comptable & Total ou partiel \\
+F13 & Consulter les impayés & Comptable, Directeur & Factures non soldées \\
+F14 & Gérer les fournisseurs & ResponsableAchats & CRUD fournisseur \\
+F15 & Gérer les commandes & ResponsableAchats & Établir, suivre, réceptionner \\
+F16 & Gérer les employés & RH & CRUD employé \\
+F17 & Consulter les rapports & Directeur & Ventes, CA, stocks, impayés \\
+F18 & Administrer les utilisateurs & Administrateur & Comptes, rôles, privilèges \\
+F19 & Sauvegarder/restaurer & Administrateur & Sauvegarde et restauration de la base \\
+\bottomrule
+\end{longtable}
+
+\section{Diagramme de cas d'utilisation}
+\diagram{UML-01-cas-utilisation.png}{Diagramme de cas d'utilisation}{fig:uc}{\miroboard?moveToWidget=3458764692482397569}
+
+\legend{L'acteur générique \texttt{Employé} est spécialisé en six acteurs
+correspondant aux fonctions. \texttt{Client} et \texttt{Fournisseur} sont
+acteurs secondaires. La relation \inc{} traduit le caractère obligatoire de
+la vérification du stock et de la génération de la facture.}
+
+\subsection{Relation entre « Enregistrer une vente » et « Gérer une facture »}
+La relation retenue est une \textbf{inclusion} (\inc).
+
+\paragraph{Justification.}
+L'énoncé précise qu'« une vente peut concerner plusieurs produits et
+\textbf{donne lieu à une facture} ». La génération de la facture est donc
+systématique dès la validation de la vente, et le scénario confirme que le
+dispositif la génère automatiquement. UML impose \inc{} lorsqu'un cas
+d'utilisation inclut obligatoirement le comportement d'un autre. Une simple
+association serait insuffisante ; \texttt{\guillemotleft\,extend\,\guillemotright}
+ne conviendrait que si la facture était optionnelle.
+
+\section{Classes et attributs principaux}
+\begin{longtable}{@{}p{3.6cm}p{11.4cm}@{}}
+\toprule
+\textbf{Classe} & \textbf{Attributs principaux} \\
+\midrule
+\endhead
+Service & idService, libelle \\
+Employe & idEmploye, nom, prenoms, adresse, telephone, email, fonction \\
+Utilisateur & idUtilisateur, login, motDePasse, actif \\
+Role / Privilege & idRole, libelle ; idPrivilege, libelle, ressource \\
+Client & idClient, nom, prenoms, adresse, telephone, email, dateInscription \\
+Fournisseur & idFournisseur, raisonSociale, adresse, telephone, email \\
+Categorie & idCategorie, libelle \\
+Produit & idProduit, reference, designation, prixVente, quantiteStock, seuilAlerte \\
+MouvementStock & idMouvement, type, quantite, dateMouvement \\
+Vente / LigneVente & idVente, dateVente, montantTotal ; quantite, prixUnitaire \\
+Facture / LigneFacture & idFacture, numeroFacture, dateFacture, montantTotal, statut \\
+Paiement & idPaiement, datePaiement, montant, modePaiement \\
+CommandeFournisseur / Ligne & idCommande, dateCommande, statut, montantTotal ; quantite, prixAchat \\
+\bottomrule
+\end{longtable}
+
+\section{Diagramme de classes}
+\diagram[0.95\textwidth]{UML-02-classes.png}{Diagramme de classes}{fig:classes}{\miroboard?moveToWidget=3458764692486517500}
+
+\legend{Une seule classe \texttt{Employe} porte les attributs communs ; la
+fonction et le service précisent le rôle. Les compositions traduisent la
+dépendance existentielle : une ligne n'existe pas sans sa vente, sa facture
+ou sa commande. Multiplicités : un client passe $0..*$ ventes, une vente
+donne lieu à $1$ facture, une facture reçoit $0..*$ paiements.}
+
+\section{Diagramme de séquence}
+\diagram[0.95\textwidth]{UML-03-sequence.png}{Diagramme de séquence : achat de 3 ordinateurs et de souris}{fig:seq}{\miroboard?moveToWidget=3458764692490929351}
+
+\legend{Objets : Commercial, Interface de vente, Service de vente, Base de
+données, Gestionnaire de compte, Service de facturation. Le fragment
+\texttt{alt} gère le cas de stock insuffisant. La mise à jour du stock et la
+génération de la facture interviennent après validation de la vente. Ces
+opérations doivent être exécutées dans une même transaction : le stock est
+vérifié avant validation ; si une étape échoue, la vente, la facture et les
+mouvements de stock sont annulés ensemble.}
+
+\section{Diagrammes d'activité}
+\subsection{Approvisionnement des produits}
+\diagram{UML-04a-activite-approvisionnement.png}{Activité : approvisionnement}{fig:act-appro}{\miroboard?moveToWidget=3458764692508980904}
+\subsection{Enregistrement d'un paiement}
+\diagram{UML-04b-activite-paiement.png}{Activité : enregistrement d'un paiement}{fig:act-paie}{\miroboard?moveToWidget=3458764692523442427}
+\subsection{Gestion d'une commande fournisseur}
+\diagram{UML-04c-activite-commande-fournisseur.png}{Activité : commande fournisseur}{fig:act-cmd}{\miroboard?moveToWidget=3458764692495269838}
+
+\legend{Chaque diagramme utilise des couloirs correspondant aux acteurs
+responsables. Les décisions portent des conditions explicites
+\texttt{[oui]}/\texttt{[non]}. Les boucles de reprise (livraison non
+conforme) traduisent la gestion des exceptions.}
+
+\section{Diagramme de composants}
+\diagram{UML-05-composants.png}{Diagramme de composants}{fig:comp}{\miroboard?moveToWidget=3458764692493098249}
+
+\legend{Architecture en couches : interface utilisateur $\rightarrow$ modules
+(clients, ventes, stocks, facturation, comptabilité) $\rightarrow$ base de
+données. Chaque module expose une interface fournie et requiert celles des
+modules dont il dépend.}
+
+\section{Diagramme de déploiement}
+\diagram{UML-06-deploiement.png}{Diagramme de déploiement}{fig:depl}{\miroboard?moveToWidget=3458764692522983319}
+
+\subsection{Équipements nécessaires au déploiement}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{4.5cm}p{10cm}@{}}
+\toprule
+\textbf{Équipement} & \textbf{Rôle} \\
+\midrule
+Serveur d'application & Héberge les modules métier et l'interface web \\
+Serveur de base de données & Héberge MySQL, isolé du réseau public \\
+Postes clients & Un poste par service (6 services) \\
+Routeur / pare-feu & Accès HTTPS, filtrage du réseau \\
+Imprimante & Impression des factures \\
+Onduleur & Continuité de service en cas de coupure \\
+Support de sauvegarde externe & Disque externe ou stockage distant \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\legend{Un serveur d'application et un serveur de base de données distincts
+assurent la séparation des responsabilités. Les postes clients accèdent en
+HTTPS via le routeur. Les sauvegardes quotidiennes sont externalisées.}
+
+% ============================================================
+\chapter{Conception de la base de données}
+
+\section{Modèle conceptuel de données (MCD)}
+\diagram{MCD.png}{Modèle conceptuel de données}{fig:mcd}{\miroboard}
+
+\subsection{Relations et cardinalités}
+\begin{longtable}{@{}p{3cm}p{5cm}p{3cm}p{3.5cm}@{}}
+\toprule
+\textbf{Relation} & \textbf{Entités} & \textbf{Cardinalités} & \textbf{Attributs} \\
+\midrule
+\endhead
+APPARTENIR & EMPLOYE -- SERVICE & (1,1) -- (1,n) & -- \\
+POSSEDER & EMPLOYE -- UTILISATEUR & (0,1) -- (1,1) & -- \\
+AVOIR\_ROLE & UTILISATEUR -- ROLE & (1,1) -- (0,n) & -- \\
+AUTORISER & ROLE -- PRIVILEGE & (0,n) -- (0,n) & -- \\
+PASSER & CLIENT -- VENTE & (0,n) -- (1,1) & -- \\
+REALISER & EMPLOYE -- VENTE & (0,n) -- (1,1) & -- \\
+CONTENIR & VENTE -- PRODUIT & (1,n) -- (0,n) & quantite, prixUnitaire \\
+GENERER & VENTE -- FACTURE & (1,1) -- (1,1) & -- \\
+REGLER & FACTURE -- PAIEMENT & (0,n) -- (1,1) & -- \\
+EMETTRE & EMPLOYE -- CMD\_FOURNISSEUR & (0,n) -- (1,1) & -- \\
+RECEVOIR & FOURNISSEUR -- CMD\_FOURNISSEUR & (0,n) -- (1,1) & -- \\
+COMMANDER & CMD\_FOURNISSEUR -- PRODUIT & (1,n) -- (0,n) & quantite, prixAchat \\
+CLASSER & PRODUIT -- CATEGORIE & (1,1) -- (0,n) & -- \\
+CONCERNER & PRODUIT -- MOUVEMENT & (0,n) -- (1,1) & -- \\
+\bottomrule
+\end{longtable}
+
+\section{Modèle logique de données (MLD)}
+\diagram{MLD.png}{Modèle logique de données}{fig:mld}{\miroboard}
+
+\begin{lstlisting}[caption={MLD textuel (\# = clé étrangère)}]
+SERVICE(idService, libelle)
+EMPLOYE(idEmploye, nom, prenoms, adresse, telephone, email, fonction, #idService)
+ROLE(idRole, libelle)
+PRIVILEGE(idPrivilege, libelle, ressource)
+ROLE_PRIVILEGE(#idRole, #idPrivilege)
+UTILISATEUR(idUtilisateur, login, motDePasse, actif, #idEmploye, #idRole)
+CLIENT(idClient, nom, prenoms, adresse, telephone, email, dateInscription)
+FOURNISSEUR(idFournisseur, raisonSociale, adresse, telephone, email)
+CATEGORIE(idCategorie, libelle)
+PRODUIT(idProduit, reference, designation, prixVente, quantiteStock, seuilAlerte, #idCategorie)
+MOUVEMENT_STOCK(idMouvement, type, quantite, dateMouvement, #idProduit)
+VENTE(idVente, dateVente, montantTotal, #idClient, #idCommercial)
+LIGNE_VENTE(idLigneVente, quantite, prixUnitaire, #idVente, #idProduit)
+FACTURE(idFacture, numeroFacture, dateFacture, montantTotal, statut, #idVente)
+LIGNE_FACTURE(idLigneFacture, quantite, prixUnitaire, #idFacture, #idProduit)
+PAIEMENT(idPaiement, datePaiement, montant, modePaiement, #idFacture)
+COMMANDE_FOURNISSEUR(idCommande, dateCommande, statut, montantTotal,
+                     #idFournisseur, #idResponsableAchats)
+LIGNE_COMMANDE_FOURNISSEUR(idLigneCommande, quantite, prixAchat, #idCommande, #idProduit)
+\end{lstlisting}
+
+\section{Modèle physique de données (MPD)}
+\diagram{MPD.png}{Modèle physique de données (MySQL)}{fig:mpd}{\miroboard}
+
+\subsection{Script de création}
+\begin{lstlisting}[caption={Création de la base et des tables}]
+-- Démonstration : exécuter une seule fois sur une base de test vide.
+-- DROP DATABASE IF EXISTS africa_business; -- destructif : décommenter uniquement pour réinitialiser une base de test.
+CREATE DATABASE IF NOT EXISTS africa_business CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE africa_business;
+
+CREATE TABLE Service (
+  idService INT AUTO_INCREMENT PRIMARY KEY,
+  libelle   VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE Employe (
+  idEmploye INT AUTO_INCREMENT PRIMARY KEY,
+  nom       VARCHAR(80)  NOT NULL,
+  prenoms   VARCHAR(120) NOT NULL,
+  adresse   VARCHAR(200),
+  telephone VARCHAR(20),
+  email     VARCHAR(120) UNIQUE,
+  fonction  VARCHAR(80)  NOT NULL,
+  idService INT NOT NULL,
+  FOREIGN KEY (idService) REFERENCES Service(idService)
+) ENGINE=InnoDB;
+
+CREATE TABLE Role (
+  idRole  INT AUTO_INCREMENT PRIMARY KEY,
+  libelle VARCHAR(60) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE Privilege (
+  idPrivilege INT AUTO_INCREMENT PRIMARY KEY,
+  libelle     VARCHAR(60) NOT NULL,
+  ressource   VARCHAR(60) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE RolePrivilege (
+  idRole      INT NOT NULL,
+  idPrivilege INT NOT NULL,
+  PRIMARY KEY (idRole, idPrivilege),
+  FOREIGN KEY (idRole)      REFERENCES Role(idRole),
+  FOREIGN KEY (idPrivilege) REFERENCES Privilege(idPrivilege)
+) ENGINE=InnoDB;
+
+CREATE TABLE Utilisateur (
+  idUtilisateur INT AUTO_INCREMENT PRIMARY KEY,
+  login      VARCHAR(50)  NOT NULL UNIQUE,
+  motDePasse VARCHAR(255) NOT NULL,
+  actif      BOOLEAN NOT NULL DEFAULT TRUE,
+  idEmploye  INT NOT NULL UNIQUE,
+  idRole     INT NOT NULL,
+  FOREIGN KEY (idEmploye) REFERENCES Employe(idEmploye),
+  FOREIGN KEY (idRole)    REFERENCES Role(idRole)
+) ENGINE=InnoDB;
+
+CREATE TABLE Client (
+  idClient        INT AUTO_INCREMENT PRIMARY KEY,
+  nom             VARCHAR(80)  NOT NULL,
+  prenoms         VARCHAR(120) NOT NULL,
+  adresse         VARCHAR(200),
+  telephone       VARCHAR(20),
+  email           VARCHAR(120),
+  dateInscription DATE NOT NULL DEFAULT (CURRENT_DATE)
+) ENGINE=InnoDB;
+
+CREATE TABLE Fournisseur (
+  idFournisseur INT AUTO_INCREMENT PRIMARY KEY,
+  raisonSociale VARCHAR(120) NOT NULL,
+  adresse       VARCHAR(200),
+  telephone     VARCHAR(20),
+  email         VARCHAR(120)
+) ENGINE=InnoDB;
+
+CREATE TABLE Categorie (
+  idCategorie INT AUTO_INCREMENT PRIMARY KEY,
+  libelle     VARCHAR(80) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE Produit (
+  idProduit     INT AUTO_INCREMENT PRIMARY KEY,
+  reference     VARCHAR(30)  NOT NULL UNIQUE,
+  designation   VARCHAR(150) NOT NULL,
+  prixVente     DECIMAL(12,2) NOT NULL CHECK (prixVente >= 0),
+  quantiteStock INT NOT NULL DEFAULT 0 CHECK (quantiteStock >= 0),
+  seuilAlerte   INT NOT NULL DEFAULT 5,
+  idCategorie   INT NOT NULL,
+  FOREIGN KEY (idCategorie) REFERENCES Categorie(idCategorie)
+) ENGINE=InnoDB;
+
+CREATE TABLE MouvementStock (
+  idMouvement   INT AUTO_INCREMENT PRIMARY KEY,
+  type          ENUM('ENTREE','SORTIE') NOT NULL,
+  quantite      INT NOT NULL CHECK (quantite > 0),
+  dateMouvement DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  idProduit     INT NOT NULL,
+  FOREIGN KEY (idProduit) REFERENCES Produit(idProduit)
+) ENGINE=InnoDB;
+
+CREATE TABLE Vente (
+  idVente      INT AUTO_INCREMENT PRIMARY KEY,
+  dateVente    DATE NOT NULL,
+  montantTotal DECIMAL(14,2) NOT NULL DEFAULT 0,
+  idClient     INT NOT NULL,
+  idCommercial INT NOT NULL,
+  FOREIGN KEY (idClient)     REFERENCES Client(idClient),
+  FOREIGN KEY (idCommercial) REFERENCES Employe(idEmploye)
+) ENGINE=InnoDB;
+
+CREATE TABLE LigneVente (
+  idLigneVente INT AUTO_INCREMENT PRIMARY KEY,
+  quantite     INT NOT NULL CHECK (quantite > 0),
+  prixUnitaire DECIMAL(12,2) NOT NULL,
+  idVente      INT NOT NULL,
+  idProduit    INT NOT NULL,
+  FOREIGN KEY (idVente)   REFERENCES Vente(idVente) ON DELETE CASCADE,
+  FOREIGN KEY (idProduit) REFERENCES Produit(idProduit)
+) ENGINE=InnoDB;
+
+CREATE TABLE Facture (
+  idFacture     INT AUTO_INCREMENT PRIMARY KEY,
+  numeroFacture VARCHAR(30) NOT NULL UNIQUE,
+  dateFacture   DATE NOT NULL,
+  montantTotal  DECIMAL(14,2) NOT NULL,
+  statut        ENUM('IMPAYEE','PARTIELLE','PAYEE') NOT NULL DEFAULT 'IMPAYEE',
+  idVente       INT NOT NULL UNIQUE,
+  FOREIGN KEY (idVente) REFERENCES Vente(idVente)
+) ENGINE=InnoDB;
+
+CREATE TABLE LigneFacture (
+  idLigneFacture INT AUTO_INCREMENT PRIMARY KEY,
+  quantite       INT NOT NULL,
+  prixUnitaire   DECIMAL(12,2) NOT NULL,
+  idFacture      INT NOT NULL,
+  idProduit      INT NOT NULL,
+  FOREIGN KEY (idFacture) REFERENCES Facture(idFacture) ON DELETE CASCADE,
+  FOREIGN KEY (idProduit) REFERENCES Produit(idProduit)
+) ENGINE=InnoDB;
+
+CREATE TABLE Paiement (
+  idPaiement   INT AUTO_INCREMENT PRIMARY KEY,
+  datePaiement DATE NOT NULL,
+  montant      DECIMAL(14,2) NOT NULL CHECK (montant > 0),
+  modePaiement ENUM('ESPECES','CHEQUE','VIREMENT','MOBILE_MONEY') NOT NULL,
+  idFacture    INT NOT NULL,
+  FOREIGN KEY (idFacture) REFERENCES Facture(idFacture)
+) ENGINE=InnoDB;
+
+CREATE TABLE CommandeFournisseur (
+  idCommande          INT AUTO_INCREMENT PRIMARY KEY,
+  dateCommande        DATE NOT NULL,
+  statut              ENUM('EN_COURS','RECUE','ANNULEE') NOT NULL DEFAULT 'EN_COURS',
+  montantTotal        DECIMAL(14,2) NOT NULL DEFAULT 0,
+  idFournisseur       INT NOT NULL,
+  idResponsableAchats INT NOT NULL,
+  FOREIGN KEY (idFournisseur)       REFERENCES Fournisseur(idFournisseur),
+  FOREIGN KEY (idResponsableAchats) REFERENCES Employe(idEmploye)
+) ENGINE=InnoDB;
+
+CREATE TABLE LigneCommandeFournisseur (
+  idLigneCommande INT AUTO_INCREMENT PRIMARY KEY,
+  quantite        INT NOT NULL CHECK (quantite > 0),
+  prixAchat       DECIMAL(12,2) NOT NULL,
+  idCommande      INT NOT NULL,
+  idProduit       INT NOT NULL,
+  FOREIGN KEY (idCommande) REFERENCES CommandeFournisseur(idCommande) ON DELETE CASCADE,
+  FOREIGN KEY (idProduit)  REFERENCES Produit(idProduit)
+) ENGINE=InnoDB;
+\end{lstlisting}
+
+\subsection{Jeu de données de test}
+\begin{lstlisting}[caption={Insertion, modification et suppression de données}]
+USE africa_business;
+
+INSERT INTO Service(libelle) VALUES
+ ('Direction Generale'),('Commercial'),('Achats'),
+ ('Magasin'),('Comptabilite'),('Ressources humaines');
+
+INSERT INTO Employe(nom,prenoms,adresse,telephone,email,fonction,idService) VALUES
+ ('ADJOVI','Marc','Cotonou','97000001','marc@africa.bj','Directeur',1),
+ ('HOUNKPATIN','Sandrine','Cotonou','97000002','sandrine@africa.bj','Commercial',2),
+ ('DOSSOU','Ariel','Abomey-Calavi','97000003','ariel@africa.bj','Commercial',2),
+ ('AGBO','Fabrice','Porto-Novo','97000004','fabrice@africa.bj','Responsable achats',3),
+ ('TOGNON','Judith','Cotonou','97000005','judith@africa.bj','Magasinier',4),
+ ('ALLADAYE','Estelle','Cotonou','97000006','estelle@africa.bj','Comptable',5),
+ ('GBEDO','Carine','Cotonou','97000007','carine@africa.bj','Charge RH',6);
+
+INSERT INTO Role(libelle) VALUES
+ ('ADMIN'),('DIRECTEUR'),('COMMERCIAL'),('ACHATS'),('MAGASINIER'),('COMPTABLE'),('RH');
+
+INSERT INTO Privilege(libelle,ressource) VALUES
+ ('GERER_CLIENTS','Client'),('GERER_VENTES','Vente'),
+ ('GERER_STOCK','Produit et MouvementStock'),
+ ('GERER_FACTURES','Facture'),('GERER_PAIEMENTS','Paiement'),
+ ('GERER_ACHATS','Fournisseur et CommandeFournisseur'),
+ ('GERER_EMPLOYES','Employe'),('CONSULTER_RAPPORTS','Rapports'),
+ ('ADMINISTRER_UTILISATEURS','Utilisateur'),('SAUVEGARDER_RESTAURER','Base');
+
+INSERT INTO RolePrivilege(idRole,idPrivilege)
+SELECT r.idRole,p.idPrivilege FROM Role r CROSS JOIN Privilege p
+WHERE r.libelle='ADMIN'
+   OR (r.libelle='DIRECTEUR' AND p.libelle='CONSULTER_RAPPORTS')
+   OR (r.libelle='COMMERCIAL' AND p.libelle IN ('GERER_CLIENTS','GERER_VENTES'))
+   OR (r.libelle='ACHATS' AND p.libelle='GERER_ACHATS')
+   OR (r.libelle='MAGASINIER' AND p.libelle='GERER_STOCK')
+   OR (r.libelle='COMPTABLE' AND p.libelle IN ('GERER_FACTURES','GERER_PAIEMENTS','CONSULTER_RAPPORTS'))
+   OR (r.libelle='RH' AND p.libelle='GERER_EMPLOYES');
+
+-- Valeur fictive : l'application doit générer un hash Argon2id avant l'insertion.
+INSERT INTO Utilisateur(login,motDePasse,idEmploye,idRole) VALUES
+ ('madjovi',       'HASH_ARGON2ID_A_GENERER',1,2),
+ ('shounkpatin',   'HASH_ARGON2ID_A_GENERER',2,3),
+ ('adossou',       'HASH_ARGON2ID_A_GENERER',3,3),
+ ('fagbo',         'HASH_ARGON2ID_A_GENERER',4,4),
+ ('jtognon',       'HASH_ARGON2ID_A_GENERER',5,5),
+ ('aalladaye',     'HASH_ARGON2ID_A_GENERER',6,6),
+ ('cgbedo',        'HASH_ARGON2ID_A_GENERER',7,7);
+
+INSERT INTO Client(nom,prenoms,adresse,telephone,email,dateInscription) VALUES
+ ('KOUDJO','Pascal','Cotonou','96000001','pascal@mail.bj','2026-01-10'),
+ ('SOGLO','Mireille','Parakou','96000002','mireille@mail.bj','2026-02-05'),
+ ('BIAOU','Edgar','Abomey','96000003','edgar@mail.bj','2026-03-12'),
+ ('LOKO','Nadege','Porto-Novo','96000004','nadege@mail.bj','2026-04-20');
+
+INSERT INTO Fournisseur(raisonSociale,adresse,telephone,email) VALUES
+ ('TechImport SARL','Cotonou','95000001','contact@techimport.bj'),
+ ('OfficePlus','Lome','95000002','sales@officeplus.tg');
+
+INSERT INTO Categorie(libelle) VALUES ('Ordinateurs'),('Peripheriques'),('Bureautique');
+
+INSERT INTO Produit(reference,designation,prixVente,quantiteStock,seuilAlerte,idCategorie) VALUES
+ ('PC-001','Ordinateur portable 15 pouces',350000,20,3,1),
+ ('PC-002','Ordinateur de bureau',280000,10,3,1),
+ ('SO-001','Souris sans fil',5000,100,10,2),
+ ('CL-001','Clavier USB',8000,60,10,2),
+ ('IM-001','Imprimante laser',120000,8,2,3),
+ ('PA-001','Rame de papier A4',3500,200,20,3),
+ ('EC-001','Ecran 24 pouces',95000,5,2,2);
+
+INSERT INTO Vente(dateVente,montantTotal,idClient,idCommercial) VALUES
+ ('2026-10-02',1055000,1,2),
+ ('2026-10-15',  23000,2,3),
+ ('2026-11-03', 120000,1,2),
+ ('2026-11-20', 560000,3,3),
+ ('2026-11-28',  12000,1,2);
+
+INSERT INTO LigneVente(quantite,prixUnitaire,idVente,idProduit) VALUES
+ (3,350000,1,1),(1,5000,1,3),
+ (2,5000,2,3),(1,8000,2,4),(1,5000,2,3),
+ (1,120000,3,5),
+ (2,280000,4,2),
+ (1,5000,5,3),(2,3500,5,6);
+
+-- Les quantités initiales du catalogue sont le stock d'ouverture.
+-- Enregistrer les sorties issues des ventes et les déduire du stock disponible.
+INSERT INTO MouvementStock(type,quantite,idProduit)
+SELECT 'SORTIE',quantite,idProduit FROM LigneVente;
+
+UPDATE Produit p
+JOIN (SELECT idProduit,SUM(quantite) AS q
+      FROM LigneVente GROUP BY idProduit) v ON v.idProduit=p.idProduit
+SET p.quantiteStock=p.quantiteStock-v.q;
+
+INSERT INTO Facture(numeroFacture,dateFacture,montantTotal,statut,idVente) VALUES
+ ('FAC-2026-001','2026-10-02',1055000,'PAYEE',1),
+ ('FAC-2026-002','2026-10-15',23000,'PARTIELLE',2),
+ ('FAC-2026-003','2026-11-03',120000,'IMPAYEE',3),
+ ('FAC-2026-004','2026-11-20',560000,'PARTIELLE',4),
+ ('FAC-2026-005','2026-11-28',12000,'IMPAYEE',5);
+
+-- Copie des lignes de vente dans la facture pour conserver le détail facturé.
+INSERT INTO LigneFacture(quantite,prixUnitaire,idFacture,idProduit)
+SELECT lv.quantite,lv.prixUnitaire,f.idFacture,lv.idProduit
+FROM Facture f JOIN LigneVente lv ON lv.idVente=f.idVente;
+
+INSERT INTO Paiement(datePaiement,montant,modePaiement,idFacture) VALUES
+ ('2026-10-02',1055000,'VIREMENT',1),
+ ('2026-10-16', 10000,'ESPECES',2),
+ ('2026-11-22',300000,'MOBILE_MONEY',4);
+
+INSERT INTO CommandeFournisseur(dateCommande,statut,montantTotal,idFournisseur,idResponsableAchats) VALUES
+ ('2026-09-20','RECUE',3000000,1,4),
+ ('2026-11-25','EN_COURS',500000,2,4);
+
+INSERT INTO LigneCommandeFournisseur(quantite,prixAchat,idCommande,idProduit) VALUES
+ (10,300000,1,1),
+ (100,3000,2,6),(40,5000,2,4);
+
+-- Seule la commande reçue alimente le stock ; la commande en cours ne le fait pas.
+INSERT INTO MouvementStock(type,quantite,idProduit)
+SELECT 'ENTREE',lc.quantite,lc.idProduit
+FROM LigneCommandeFournisseur lc
+JOIN CommandeFournisseur cf ON cf.idCommande=lc.idCommande
+WHERE cf.statut='RECUE';
+
+UPDATE Produit p
+JOIN (SELECT lc.idProduit,SUM(lc.quantite) AS q
+      FROM LigneCommandeFournisseur lc
+      JOIN CommandeFournisseur cf ON cf.idCommande=lc.idCommande
+      WHERE cf.statut='RECUE'
+      GROUP BY lc.idProduit) r ON r.idProduit=p.idProduit
+SET p.quantiteStock=p.quantiteStock+r.q;
+
+-- Modification et suppression
+UPDATE Produit SET prixVente = 360000 WHERE reference = 'PC-001';
+UPDATE Client  SET telephone = '96000099' WHERE idClient = 4;
+DELETE FROM Fournisseur
+ WHERE idFournisseur NOT IN (SELECT idFournisseur FROM CommandeFournisseur);
+\end{lstlisting}
+
+% ============================================================
+\chapter{Requêtes SQL de gestion}
+
+Les dix requêtes demandées sont présentées ci-dessous.
+
+\begin{lstlisting}[caption={Les 10 requêtes de gestion}]
+USE africa_business;
+
+-- 1. Les 5 produits les plus vendus
+SELECT p.reference, p.designation, SUM(lv.quantite) AS quantite_vendue
+FROM Produit p JOIN LigneVente lv ON lv.idProduit = p.idProduit
+GROUP BY p.idProduit, p.reference, p.designation
+ORDER BY quantite_vendue DESC
+LIMIT 5;
+
+-- 2. Clients ayant effectue moins de 3 achats
+SELECT c.idClient, c.nom, c.prenoms, COUNT(v.idVente) AS nb_achats
+FROM Client c LEFT JOIN Vente v ON v.idClient = c.idClient
+GROUP BY c.idClient, c.nom, c.prenoms
+HAVING COUNT(v.idVente) < 3;
+
+-- 3. Montant total des ventes par commercial
+SELECT e.idEmploye, e.nom, e.prenoms, COUNT(v.idVente) AS nb_ventes,
+       SUM(v.montantTotal) AS montant_total
+FROM Employe e JOIN Vente v ON v.idCommercial = e.idEmploye
+GROUP BY e.idEmploye, e.nom, e.prenoms;
+
+-- 4. Fournisseurs de l'entreprise
+SELECT idFournisseur, raisonSociale, adresse, telephone, email
+FROM Fournisseur ORDER BY raisonSociale;
+
+-- 5. Produits jamais vendus
+SELECT p.reference, p.designation, p.quantiteStock
+FROM Produit p LEFT JOIN LigneVente lv ON lv.idProduit = p.idProduit
+WHERE lv.idLigneVente IS NULL;
+
+-- 6. Factures impayees ou partiellement payees
+SELECT f.numeroFacture, c.nom, c.prenoms, f.montantTotal,
+       COALESCE(SUM(pa.montant),0) AS deja_paye,
+       f.montantTotal - COALESCE(SUM(pa.montant),0) AS reste_a_payer
+FROM Facture f
+JOIN Vente v   ON v.idVente  = f.idVente
+JOIN Client c  ON c.idClient = v.idClient
+LEFT JOIN Paiement pa ON pa.idFacture = f.idFacture
+GROUP BY f.idFacture, f.numeroFacture, c.nom, c.prenoms, f.montantTotal
+HAVING COALESCE(SUM(pa.montant),0) < f.montantTotal;
+
+-- 7. Montant total des paiements recus
+SELECT COALESCE(SUM(montant),0) AS total_paiements FROM Paiement;
+
+-- 8. Ventes realisees entre deux dates
+SET @date_debut = '2026-10-01';
+SET @date_fin = '2026-10-31';
+SELECT v.idVente, v.dateVente, c.nom AS client, e.nom AS commercial, v.montantTotal
+FROM Vente v
+JOIN Client c  ON c.idClient   = v.idClient
+JOIN Employe e ON e.idEmploye  = v.idCommercial
+WHERE v.dateVente BETWEEN @date_debut AND @date_fin
+ORDER BY v.dateVente;
+
+-- 9. Meilleur client selon le montant total de ses achats
+SELECT c.idClient, c.nom, c.prenoms, SUM(v.montantTotal) AS total_achats
+FROM Client c JOIN Vente v ON v.idClient = c.idClient
+GROUP BY c.idClient, c.nom, c.prenoms
+ORDER BY total_achats DESC
+LIMIT 1;
+
+-- 10. Chiffre d'affaires de chaque commercial (calcule sur les lignes)
+SELECT e.idEmploye, e.nom, e.prenoms,
+       SUM(lv.quantite * lv.prixUnitaire) AS chiffre_affaires
+FROM Employe e
+JOIN Vente v ON v.idCommercial = e.idEmploye
+JOIN LigneVente lv ON lv.idVente = v.idVente
+GROUP BY e.idEmploye, e.nom, e.prenoms
+ORDER BY chiffre_affaires DESC;
+\end{lstlisting}
+
+\begin{note}
+Les dix requêtes correspondent aux états explicitement demandés dans
+l'énoncé. Adapter les deux dates définies avant la requête 8 à la période
+recherchée.
+\end{note}
+
+% ============================================================
+\chapter{Administration, sécurité et sauvegarde}
+
+\section{Création des utilisateurs et attribution des privilèges}
+Le principe du \textbf{moindre privilège} est appliqué : chaque acteur
+n'obtient que les droits strictement nécessaires.
+
+Les mots de passe ci-dessous sont des \textbf{valeurs à remplacer} : définir
+un secret fort et différent pour chaque compte avant d'exécuter le script.
+Les comptes MySQL du script sont des comptes techniques de connexion à la
+base ; ils sont distincts des comptes applicatifs de la table
+\texttt{Utilisateur}.
+
+\begin{lstlisting}[caption={Comptes MySQL et privilèges}]
+CREATE USER 'admin_africa'@'localhost'      IDENTIFIED BY 'REMPLACER_PAR_SECRET_ADMIN';
+CREATE USER 'commercial_africa'@'localhost' IDENTIFIED BY 'REMPLACER_PAR_SECRET_COMMERCIAL';
+CREATE USER 'magasinier_africa'@'localhost' IDENTIFIED BY 'REMPLACER_PAR_SECRET_MAGASINIER';
+CREATE USER 'comptable_africa'@'localhost'  IDENTIFIED BY 'REMPLACER_PAR_SECRET_COMPTABLE';
+CREATE USER 'rh_africa'@'localhost'         IDENTIFIED BY 'REMPLACER_PAR_SECRET_RH';
+CREATE USER 'achats_africa'@'localhost'     IDENTIFIED BY 'REMPLACER_PAR_SECRET_ACHATS';
+CREATE USER 'lecteur_africa'@'localhost'    IDENTIFIED BY 'REMPLACER_PAR_SECRET_DIRECTION';
+
+GRANT ALL PRIVILEGES ON africa_business.* TO 'admin_africa'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.Client     TO 'commercial_africa'@'localhost';
+GRANT SELECT, INSERT, UPDATE         ON africa_business.Vente      TO 'commercial_africa'@'localhost';
+GRANT SELECT, INSERT, UPDATE         ON africa_business.LigneVente TO 'commercial_africa'@'localhost';
+GRANT SELECT, INSERT                 ON africa_business.Facture    TO 'commercial_africa'@'localhost';
+GRANT SELECT, INSERT                 ON africa_business.LigneFacture TO 'commercial_africa'@'localhost';
+GRANT SELECT                         ON africa_business.Produit    TO 'commercial_africa'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.Produit        TO 'magasinier_africa'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.MouvementStock TO 'magasinier_africa'@'localhost';
+GRANT SELECT                         ON africa_business.Categorie      TO 'magasinier_africa'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.Paiement TO 'comptable_africa'@'localhost';
+GRANT SELECT, UPDATE                 ON africa_business.Facture  TO 'comptable_africa'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.Employe TO 'rh_africa'@'localhost';
+GRANT SELECT                         ON africa_business.Service TO 'rh_africa'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.Fournisseur TO 'achats_africa'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.CommandeFournisseur TO 'achats_africa'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON africa_business.LigneCommandeFournisseur TO 'achats_africa'@'localhost';
+GRANT SELECT ON africa_business.Produit TO 'achats_africa'@'localhost';
+
+GRANT SELECT ON africa_business.* TO 'lecteur_africa'@'localhost';
+
+FLUSH PRIVILEGES;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{4.3cm}p{10cm}@{}}
+\toprule
+\textbf{Compte} & \textbf{Privilèges} \\
+\midrule
+admin\_africa & ALL sur africa\_business.* \\
+commercial\_africa & CRUD Client, Vente, LigneVente ; lecture Produit ; création Facture \\
+magasinier\_africa & CRUD Produit, MouvementStock ; lecture Categorie \\
+comptable\_africa & CRUD Paiement ; lecture et mise à jour Facture \\
+rh\_africa & CRUD Employe ; lecture Service \\
+achats\_africa & CRUD Fournisseur, CommandeFournisseur et lignes \\
+lecteur\_africa & SELECT sur toutes les tables (Direction) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sécurisation}
+Les mots de passe applicatifs doivent être stockés sous forme d'un hash lent
+avec sel, calculé par l'application. Le guide OWASP recommande notamment
+Argon2id pour les nouveaux systèmes ; SHA-256 seul est trop rapide pour le
+stockage de mots de passe
+(\href{https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html}{guide OWASP}).
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{4.8cm}p{9.5cm}@{}}
+\toprule
+\textbf{Mesure} & \textbf{Mise en œuvre} \\
+\midrule
+Mots de passe forts & 12 caractères minimum, majuscules, chiffres, spéciaux \\
+Hachage applicatif & Hash lent et salé généré côté application (Argon2id recommandé) ; pas de SHA-256 seul \\
+Comptes nominatifs & Un compte MySQL par acteur \\
+Moindre privilège & Droits limités aux tables utiles \\
+Audit & Trigger \texttt{trg\_audit\_vente\_insert} sur \texttt{Vente} \\
+Accès réseau & \texttt{bind-address=127.0.0.1}, VPN et SSL \\
+Sauvegarde & Quotidienne et hebdomadaire externalisée \\
+Test de restauration & Mensuel sur \texttt{africa\_business\_test} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[caption={Trigger d'audit des ventes}]
+CREATE TABLE AuditVente (
+  idAudit     INT AUTO_INCREMENT PRIMARY KEY,
+  action      VARCHAR(10),
+  idVente     INT,
+  utilisateur VARCHAR(100),
+  dateAction  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+DELIMITER //
+CREATE TRIGGER trg_audit_vente_insert
+AFTER INSERT ON Vente
+FOR EACH ROW
+BEGIN
+  INSERT INTO AuditVente(action, idVente, utilisateur)
+  VALUES ('INSERT', NEW.idVente, CURRENT_USER());
+END//
+DELIMITER ;
+\end{lstlisting}
+
+\section{Sauvegarde complète et restauration}
+\subsection{Sauvegarde}
+\begin{lstlisting}[language=bash,caption={Sauvegarde complète}]
+mysqldump -u admin_africa -p \
+  --single-transaction --routines --triggers --events \
+  africa_business > /backup/africa_business_$(date +%Y%m%d_%H%M).sql
+\end{lstlisting}
+
+\subsection{Restauration dans une base de test}
+\begin{lstlisting}[language=bash,caption={Restauration sur africa\_business\_test}]
+mysql -u admin_africa -p -e \
+  "CREATE DATABASE africa_business_test
+   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+mysql -u admin_africa -p africa_business_test \
+  < /backup/africa_business_YYYYMMDD_HHMM.sql
+
+mysql -u admin_africa -p -e "USE africa_business_test;
+  SELECT COUNT(*) FROM Client;
+  SELECT COUNT(*) FROM Vente;
+  SELECT COUNT(*) FROM Facture;"
+\end{lstlisting}
+
+\begin{important}
+Les captures de vérification (utilisateurs, \texttt{SHOW GRANTS}, sauvegarde,
+restauration et déclencheurs) peuvent être ajoutées comme preuve complémentaire.
+Elles ne font pas partie des livrables explicitement énumérés dans l'énoncé.
+\end{important}
+
+% ============================================================
+\chapter{Conclusion et perspectives}
+
+\section{Bilan}
+Le dispositif conçu répond aux problèmes identifiés :
+\begin{itemize}[leftmargin=*]
+  \item centralisation des données clients, produits, stocks, ventes,
+    factures, paiements, fournisseurs et employés ;
+  \item automatisation des calculs et de la génération des factures ;
+  \item sécurisation de l'accès par acteur ;
+  \item production de rapports de gestion actualisés.
+\end{itemize}
+
+\section{Perspectives}
+\begin{itemize}[leftmargin=*]
+  \item tableau de bord temps réel pour la Direction Générale ;
+  \item notifications automatiques d'alerte de seuil ;
+  \item extension mobile pour les commerciaux ;
+  \item module de gestion de trésorerie ;
+  \item sauvegarde automatisée et planifiée.
+\end{itemize}
+
+\begin{important}
+La cohérence entre les noms du diagramme de classes, du MCD et des tables
+MySQL doit être maintenue à chaque évolution du modèle.
+\end{important}
+
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
